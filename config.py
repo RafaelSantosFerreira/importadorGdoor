@@ -1,6 +1,17 @@
+import sys
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent
+# Empacotado com PyInstaller (MigradorGdoor.exe):
+# - BASE_DIR: pasta do .exe — onde ficam conexao.json, mapeamento, backup/ e csv/
+#   (a pasta interna do .exe é temporária e some ao fechar).
+# - RECURSOS_DIR: templates/ e static/, que vão dentro do .exe.
+CONGELADO = getattr(sys, "frozen", False)
+if CONGELADO:
+    BASE_DIR = Path(sys.executable).resolve().parent
+    RECURSOS_DIR = Path(getattr(sys, "_MEIPASS", BASE_DIR))
+else:
+    BASE_DIR = Path(__file__).resolve().parent
+    RECURSOS_DIR = BASE_DIR
 
 # Firebird destino
 FB_HOST = "localhost"

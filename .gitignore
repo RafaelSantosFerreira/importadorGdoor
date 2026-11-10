@@ -14,3 +14,8 @@ venv/
 .claude/
 .DS_Store
 *.fbk
+
+# Build do exe (gerar_exe.bat)
+build/
+dist/
+*.spec

@@ -6,6 +6,7 @@ from flask import Flask, jsonify, render_template, request
 
 import progresso
 from backup_service import fazer_backup, listar_backups
+from config import CONGELADO, RECURSOS_DIR
 from consulta import buscar_estoque, executar_select
 from conexao_store import carregar as carregar_conexao
 from conexao_store import salvar as salvar_conexao
@@ -21,7 +22,11 @@ from validacao_barras import status as status_validacao
 from mapeamento_store import aplicar_sugestao, carregar as carregar_mapeamento
 from mapeamento_store import salvar as salvar_mapeamento
 
-app = Flask(__name__)
+app = Flask(
+    __name__,
+    template_folder=str(RECURSOS_DIR / "templates"),
+    static_folder=str(RECURSOS_DIR / "static"),
+)
 _job_lock = threading.Lock()
 
 
@@ -344,4 +349,13 @@ def api_preco_diferencas_aplicar():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5050, debug=True)
+    if CONGELADO:
+        # .exe: sem debug/reloader (não funcionam empacotados) e abre o navegador.
+        import webbrowser
+
+        url = "http://127.0.0.1:5050"
+        print(f"Migrador Gdoor rodando em {url} — feche esta janela para encerrar.")
+        threading.Timer(1.5, lambda: webbrowser.open(url)).start()
+        app.run(host="127.0.0.1", port=5050, debug=False)
+    else:
+        app.run(host="127.0.0.1", port=5050, debug=True)
