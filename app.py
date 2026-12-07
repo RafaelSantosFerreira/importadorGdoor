@@ -5,6 +5,8 @@ import threading
 from flask import Flask, jsonify, render_template, request
 
 import progresso
+from ajuste_saldo import ajustar as ajustar_saldo
+from ajuste_saldo import consultar as consultar_saldo
 from backup_service import fazer_backup, listar_backups
 from config import CONGELADO, RECURSOS_DIR
 from consulta import buscar_estoque, executar_select
@@ -180,6 +182,26 @@ def api_consulta_sql():
         return jsonify({"ok": False, "erro": str(e) or type(e).__name__}), 400
 
 
+@app.post("/api/saldo/produto")
+def api_saldo_produto():
+    """Só leitura: saldo atual de um produto, para a tela conferir antes."""
+    payload = request.get_json(force=True, silent=True) or {}
+    try:
+        return jsonify(consultar_saldo(payload.get("codigo", "")))
+    except Exception as e:
+        return jsonify({"ok": False, "erro": str(e) or type(e).__name__}), 400
+
+
+@app.post("/api/saldo/ajustar")
+def api_saldo_ajustar():
+    """Grava QTD de UM produto. COMMIT só se afetar 1 linha."""
+    payload = request.get_json(force=True, silent=True) or {}
+    try:
+        return jsonify(ajustar_saldo(payload.get("codigo", ""), payload.get("valor")))
+    except Exception as e:
+        return jsonify({"ok": False, "erro": str(e) or type(e).__name__}), 400
+
+
 @app.get("/api/validacao-barras")
 def api_validacao_barras():
     try:
@@ -201,7 +223,7 @@ def api_validacao_barras_definir():
 
 @app.post("/api/saldo/diferencas")
 def api_saldo_diferencas():
-    """Só leitura: lista QTD_SALDO <> qtd_atual casando por id_identificador."""
+    """Só leitura: lista QTD <> qtd_atual casando por id_identificador."""
 
     def worker():
         try:
